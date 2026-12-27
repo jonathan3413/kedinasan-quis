@@ -1,0 +1,19 @@
+window.KQ_USER=async function(page,{layout,$,all,rpc,esc,db,me,go}){
+ const bar=(label,val,max,text)=>`<div class="bar"><span>${label}</span><i><b style="width:${max?100*val/max:0}%"></b></i><span>${text}</span></div>`;
+ if(page=="statistik"){let n=7;const draw=async()=>{const d=await rpc("my_stats",{p_days:n}),t=k=>d.days.reduce((a,x)=>a+x[k],0),nilai=t("benar")+t("salah"),top=Math.max(1,...d.days.map(x=>x.poin));
+   const weak=[...d.subs].sort((a,b)=>a.poin/a.maks-b.poin/b.maks)[0];
+   layout("Statistik",`<button class="btn" data-n="7">7 hari</button> <button class="btn" data-n="30">30 hari</button>${t("sesi")?`
+   <div class="card">${t("sesi")} sesi, ${t("dikerjakan")} soal dikerjakan, ${t("poin")} poin<p>TWK/TIU: ${t("benar")} benar, ${t("salah")} salah. TKP: ${t("tkp")} poin. Belum dijawab: ${t("kosong")}.</p><p>Akurasi TWK/TIU: ${nilai?Math.round(100*t("benar")/nilai)+"%":"-"} (benar dibagi yang dijawab)</p></div>
+   <div class="card"><h2>Nilai per subtes</h2>${d.subs.map(x=>bar(x.sub,x.poin,x.maks,`${x.poin}/${x.maks}`)).join("")}<p>Paling perlu dilatih: <b>${weak.sub}</b></p><a class="btn" href="#latihan/${weak.sub}">Latih ${weak.sub}</a></div>
+   <div class="card"><h2>Poin ${n} hari terakhir</h2>${d.days.map(x=>bar(x.tanggal.slice(8)+"/"+x.tanggal.slice(5,7),x.poin,top,x.poin)).join("")}</div>`:`<p>Belum ada sesi selesai dalam ${n} hari terakhir.</p><a class="btn" href="#latihan">Mulai latihan</a>`}`);
+   all("[data-n]",b=>b.onclick=()=>{n=+b.dataset.n;draw()});
+   $("main").insertAdjacentHTML("beforeend",`<form class="card" id="range"><h2>Riwayat per tanggal</h2><label>Dari<input type="date" name="a" required></label><label>Sampai<input type="date" name="b" required></label><button class="btn">Tampilkan</button><div></div></form>`);
+   $("#range").onsubmit=async e=>{e.preventDefault();const f=e.target,r=await rpc("my_history",{p_from:f.a.value,p_to:f.b.value});$("#range div").innerHTML=r.map(x=>`<p><a href="#sesi/${x.id}">${new Date(x.submitted_at).toLocaleDateString("id-ID",{timeZone:"Asia/Jakarta"})}: ${x.score}/${x.max_score}</a></p>`).join("")||"<p>Tidak ada data.</p>"}};return draw()}
+ if(page=="peringkat"){const t=(await rpc("list_tryouts")).filter(x=>new Date(x.ends_at)<=new Date());
+  layout("Peringkat",t.length?`<label>Tryout<select>${t.map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join("")}</select></label><div id="rows"></div>`:"<p>Peringkat muncul setelah ada tryout yang berakhir.</p>");
+  if(!t.length)return;const s=$("select"),draw=async()=>{const r=await rpc("ranking",{p_tryout:s.value});$("#rows").innerHTML=r.map(x=>`<div class="card row"><span>${x.peringkat}. ${esc(x.nama)}${x.saya?" (Anda)":""}</span><b>${x.skor}</b></div>`).join("")||"<p>Belum ada peserta yang ditampilkan.</p>"};s.onchange=draw;return draw()}
+ layout("Profil dan pengaturan",`<form class="card" id="pf"><p>Username: ${esc(me.username)}</p><label>Nama tampilan<input name="n" maxlength="40" value="${esc(me.display_name)}"></label><label class="opt"><input type="checkbox" name="r" ${me.show_in_rank?"checked":""}>Tampilkan saya di peringkat</label><button class="btn">Simpan profil</button></form>
+ <form class="card" id="pw"><label>Password baru (min. 8, huruf dan angka)<input name="p" type="password" minlength="8" autocomplete="new-password" required></label><button class="btn">Ganti password</button></form>`);
+ $("#pf").onsubmit=async e=>{e.preventDefault();try{await rpc("save_profile",{p_name:e.target.n.value,p_rank:e.target.r.checked});alert("Profil tersimpan")}catch(x){alert(x.message)}};
+ $("#pw").onsubmit=async e=>{e.preventDefault();const p=e.target.p.value;if(!/[a-z]/i.test(p)||!/\d/.test(p))return alert("Gunakan huruf dan angka");
+  const{error}=await db.auth.updateUser({password:p});alert(error?error.message:"Password diganti");if(!error)e.target.reset()}};

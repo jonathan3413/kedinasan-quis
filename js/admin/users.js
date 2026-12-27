@@ -1,0 +1,15 @@
+window.KQ_USERS=async function users(page,id,ctx){const{layout,$,all,rpc,esc,db,go}=ctx;
+ const tgl=t=>t?new Date(t).toLocaleString("id-ID",{timeZone:"Asia/Jakarta"}):"-";
+ const d=await rpc("admin_overview");
+ if(page=="index")return layout("Ringkasan",`<div class="card">${d.users.filter(u=>u.role=="user"&&u.active).length} user aktif, ${d.sessions} sesi, ${d.tryouts} tryout</div><div class="card"><h2>Soal aktif</h2>${d.questions.map(q=>`<p>${q.subtest} ${q.difficulty}: ${q.n}</p>`).join("")}</div><h2>Aktivitas admin</h2><div class="wide"><table>${d.audit.map(a=>`<tr><td>${tgl(a.at)}</td><td>${esc(a.username)}</td><td>${esc(a.action)}</td><td>${esc(a.detail)}</td></tr>`).join("")}</table></div>`);
+ if(id){const u=d.users.find(x=>x.id==id),h=await rpc("admin_user_days",{p_id:id});
+  return layout("Detail "+esc(u?.username),`<a href="#users">Kembali</a><h2>Progres per hari</h2><div class="wide"><table><tr><th>Tanggal</th><th>Sesi</th><th>Poin</th><th>Maksimum</th></tr>${h.map(x=>`<tr><td>${x.tanggal}</td><td>${x.sesi}</td><td>${x.poin}</td><td>${x.maks}</td></tr>`).join("")}</table></div>`)}
+ const act=async body=>{const{data,error}=await db.functions.invoke("admin-users",{body});
+  if(error){const m=await error.context?.json?.().catch(()=>null);return alert(m?.error||error.message)}alert("Berhasil");go("users")};
+ layout("Pengguna",`<form class="card"><label>Username baru<input name="u" required pattern="[a-z0-9._-]{3,30}"></label><label>Password (min. 8, huruf dan angka)<input name="p" type="password" required minlength="8" autocomplete="new-password"></label><button class="btn">Tambah user</button></form><input id="cari" placeholder="Cari username..." aria-label="Cari"><div id="rows"></div>`);
+ $("form").onsubmit=e=>{e.preventDefault();act({action:"create",username:e.target.u.value,password:e.target.p.value})};
+ let n=0;const draw=()=>{const s=$("#cari").value.toLowerCase(),f=d.users.filter(u=>u.username.includes(s));$("#rows").innerHTML=f.slice(n,n+10).map(u=>`<div class="card"><b>${esc(u.username)}</b> (${u.role}, ${u.active?"aktif":"nonaktif"})<p>Dibuat ${tgl(u.created_at)}. Aktivitas terakhir ${tgl(u.last)}. ${u.done} sesi selesai.</p><a href="#users/${u.id}">Detail</a>${u.role=="user"?["active","reset","delete"].map(a=>` <button data-a="${a}" data-u="${u.id}">${{active:u.active?"Nonaktifkan":"Aktifkan",reset:"Reset password",delete:"Hapus"}[a]}</button>`).join(""):""}</div>`).join("")+`<button id="p" ${n?"":"disabled"}>Sebelumnya</button> <button id="x" ${n+10<f.length?"":"disabled"}>Berikutnya</button>`;$("#p").onclick=()=>{n-=10;draw()};$("#x").onclick=()=>{n+=10;draw()};
+  all("[data-a]",b=>b.onclick=()=>{const u=d.users.find(x=>x.id==b.dataset.u),a=b.dataset.a,body={action:a,id:u.id,active:!u.active};
+   if(a=="reset"){body.password=prompt("Password baru (min. 8, huruf dan angka)");if(!body.password)return}
+   else if(!confirm(a=="delete"?`Hapus ${u.username}? Seluruh riwayat dan hasil tryoutnya ikut hilang permanen. Menonaktifkan lebih aman.`:"Ubah status akun?"))return;act(body)})};
+ $("#cari").oninput=()=>{n=0;draw()};draw()};

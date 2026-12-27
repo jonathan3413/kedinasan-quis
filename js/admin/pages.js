@@ -1,0 +1,38 @@
+window.KQ_ADMIN=async function admin(page,arg,ctx){const{layout,$,all,rpc,esc,go,db,me}=ctx;
+ if(page=="index"||page=="users")return window.KQ_USERS(page,arg,ctx);
+ const msg=t=>$("[role=alert]").textContent=t, guard=f=>async e=>{e?.preventDefault();try{await f(e)}catch(x){msg(x.message)}};
+ const down=(name,text)=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text]));a.download=name;a.click()};
+ const clean=({id,archived,...q})=>q;
+ if(page=="hasil"){const r=await rpc("tryout_results"),k=["tryout","username","skor","twk","tiu","tkp","menit","status","lulus"];
+  layout("Hasil tryout",`<button class="btn" id="csv">Ekspor CSV</button><div class="wide"><table><tr>${k.map(x=>`<th>${x}</th>`).join("")}</tr>${r.map(x=>`<tr>${k.map(c=>`<td>${esc(x[c]??"-")}</td>`).join("")}</tr>`).join("")}</table></div>${r.length?"":"<p>Belum ada peserta.</p>"}`);
+  const cell=v=>`"${String(v??"").replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')}"`;
+  $("#csv").onclick=()=>down("hasil-tryout.csv",[k,...r.map(x=>k.map(c=>x[c]))].map(l=>l.map(cell).join(",")).join("\n"));return}
+ if(page=="analitik"){const r=await rpc("question_stats");return layout("Analitik kesulitan soal",`<p>Persen = rata-rata skor yang diperoleh. Makin kecil makin sulit.</p>${r.map(x=>`<div class="card">${x.subtest}, label ${x.difficulty}: <b>${x.persen}%</b> dari ${x.dijawab} jawaban<p>${esc(x.soal)}</p></div>`).join("")||"<p>Belum ada jawaban.</p>"}`)}
+ if(page=="tryout"){const t=await rpc("admin_tryouts"),qs=(await rpc("admin_questions",{p_search:""})).filter(q=>!q.archived),wib=d=>d?new Date(+new Date(d)+252e5).toISOString().slice(0,16):"";
+  const show=d=>{layout("Tryout",`<form class="card"><label>Judul<input name="title" value="${esc(d.title)}" required></label><label>Mulai (WIB)<input name="start" type="datetime-local" value="${wib(d.starts_at)}" required></label><label>Berakhir (WIB)<input name="end" type="datetime-local" value="${wib(d.ends_at)}" required></label><label>Durasi (menit)<input name="min" type="number" min="1" max="300" value="${d.minutes||30}" required></label>
+  ${["TWK","TIU","TKP"].map(k=>`<label>Soal acak ${k}<input name="n${k}" type="number" min="0" value="0"></label><label>Ambang batas ${k} (simulasi)<input name="p${k}" type="number" min="0" value="${d.pg?.[k]??0}"></label>`).join("")}
+  <details><summary>Pilih soal manual</summary>${qs.map(q=>`<label class="opt"><input type="checkbox" name="q" value="${q.id}" ${d.ids?.includes(q.id)?"checked":""}>${q.subtest}: ${esc(q.question)}</label>`).join("")}</details><button class="btn" value="">Simpan draft</button> <button class="btn" value="1">Terbitkan</button><p role="alert"></p></form>${t.map((x,i)=>`<div class="card">${esc(x.title)} (${x.published?"terbit":"draft"}) ${x.published?"":`<button data-e="${i}">Edit draft</button>`}</div>`).join("")}`);
+   all("[data-e]",b=>b.onclick=()=>show(t[b.dataset.e]));
+   $("form").onsubmit=guard(async e=>{const f=new FormData(e.target),pub=!!e.submitter.value;if(pub&&!confirm("Terbitkan? Soal akan dikunci."))return;const o=k=>Object.fromEntries(["TWK","TIU","TKP"].map(s=>[s,+f.get(k+s)]));
+    await rpc("save_tryout",{p:{id:d.id||null,title:f.get("title"),start:f.get("start")+":00+07:00",end:f.get("end")+":00+07:00",min:+f.get("min"),ids:f.getAll("q").map(Number),n:o("n"),pg:o("p")},p_publish:pub});admin(page,arg,ctx)})};
+  show({});return}
+ if(page=="import"){layout("Import JSON",`<div class="card"><input type="file" accept=".json"><label>JSON<textarea rows="12"></textarea></label><button class="btn" id="cek">Periksa</button> <button class="btn" id="save" disabled>Simpan</button> <button class="btn" id="tpl">Unduh template</button><p role="alert"></p></div>`);
+  const box=$("textarea"),save=$("#save"),run=async commit=>{const r=await rpc("import_questions",{p:JSON.parse(box.value),p_commit:commit});
+   save.disabled=commit||r.errors.length>0;msg(r.saved?`${r.total} soal tersimpan.`:`${r.total-r.errors.length} valid, ${r.errors.length} tidak valid. ${r.errors.map(e=>`Soal ke-${e.no}: ${e.error}`).join("; ")}`)};
+  box.oninput=()=>save.disabled=true;$("[type=file]").onchange=async e=>{box.value=await e.target.files[0].text();save.disabled=true};
+  $("#cek").onclick=guard(()=>run(false));save.onclick=guard(async()=>{if(confirm("Simpan semua soal?"))await run(true)});
+  $("#tpl").onclick=()=>down("template.json",JSON.stringify({version:1,questions:[{subtest:"TWK",difficulty:"mudah",topic:"Pancasila",question:"Apa dasar negara Indonesia?",options:["Pancasila","UUD 1945","Bhinneka Tunggal Ika","NKRI","Garuda"].map((t,i)=>({id:"ABCDE"[i],text:t,score:i?0:5})),correctOption:"A",explanation:"Pancasila adalah dasar negara."}]},null,2));return}
+ const list=await rpc("admin_questions",{p_search:""});
+ if(page=="edit"){const [id,dup]=(arg||"").split("-"),q=list.find(x=>x.id==id)||{options:[]},val=s=>esc(s||"");
+  const sel=(n,l,a,v)=>`<label>${l}<select name="${n}">${a.map(x=>`<option ${x==v?"selected":""}>${x}</option>`).join("")}</select></label>`;
+  layout(id&&!dup?"Edit soal":"Tambah soal",`<form class="card">${sel("subtest","Subtes",["TWK","TIU","TKP"],q.subtest)}${sel("difficulty","Tingkat",["mudah","sedang","sulit"],q.difficulty)}<label>Topik<input name="topic" value="${val(q.topic)}" required></label><label>Pertanyaan<textarea name="question" required>${val(q.question)}</textarea></label>
+  ${[..."ABCDE"].map((l,i)=>`<label>Opsi ${l}<input name="t${l}" value="${val(q.options[i]?.text)}" required></label><label>Bobot ${l} (TWK/TIU: kunci 5, lainnya 0; TKP: 1-5)<input name="s${l}" type="number" min="0" max="5" value="${q.options[i]?.score??0}" required></label>`).join("")}<label>Pembahasan<textarea name="explanation" required>${val(q.explanation)}</textarea></label><button class="btn">Simpan</button><p role="alert"></p></form>`);
+  const f=$("form");f.onsubmit=guard(async()=>{const v=Object.fromEntries(new FormData(f)),options=[..."ABCDE"].map(l=>({id:l,text:v["t"+l],score:+v["s"+l]}));
+   const item={subtest:v.subtest,difficulty:v.difficulty,topic:v.topic,question:v.question,explanation:v.explanation,options,correctOption:v.subtest=="TKP"?null:options.find(o=>o.score==5)?.id??null};
+   const r=await rpc("import_questions",{p:{version:1,questions:[item]},p_commit:true,p_id:id&&!dup?+id:null});r.saved?go("soal"):msg(r.errors[0].error)});return}
+ layout("Bank soal",`<a class="btn" href="#edit">Tambah soal</a> <button class="btn" id="exp">Ekspor JSON</button><input id="cari" placeholder="Cari soal atau topik..." aria-label="Cari"><p>${["TWK","TIU","TKP"].map(s=>`${s}: ${list.filter(x=>x.subtest==s&&!x.archived).length} aktif`).join(", ")}</p><div id="rows"></div><p role="alert"></p>`);
+ let n=0;const draw=()=>{const s=$("#cari").value.toLowerCase(),f=list.filter(x=>(x.question+x.topic+x.subtest+x.difficulty).toLowerCase().includes(s));
+  $("#rows").innerHTML=f.slice(n,n+20).map(q=>`<div class="card">${q.subtest}, ${q.difficulty}${q.archived?" (arsip)":""}<p>${esc(q.question)}</p><a href="#edit/${q.id}">Edit</a> <a href="#edit/${q.id}-dup">Duplikat</a> <button data-a="${q.id}">${q.archived?"Pulihkan":"Arsipkan"}</button></div>`).join("")+`<button id="p" ${n?"":"disabled"}>Sebelumnya</button> <button id="x" ${n+20<f.length?"":"disabled"}>Berikutnya</button>`;
+  $("#p").onclick=()=>{n-=20;draw()};$("#x").onclick=()=>{n+=20;draw()};
+  all("[data-a]",b=>b.onclick=guard(async()=>{const q=list.find(x=>x.id==b.dataset.a);if(!confirm("Lanjutkan?"))return;await rpc("archive_question",{p_id:q.id,p_on:!q.archived});q.archived=!q.archived;draw()}))};
+ $("#cari").oninput=()=>{n=0;draw()};$("#exp").onclick=()=>down("bank-soal.json",JSON.stringify({version:1,questions:list.filter(x=>!x.archived).map(clean)},null,2));draw()}
