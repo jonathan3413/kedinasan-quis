@@ -3,19 +3,15 @@
 
 # KEDINASAN QUIS
 
-### Platform Latihan Seleksi Kompetensi Dasar Sekolah Kedinasan
+**Platform Latihan Soal Seleksi Kompetensi Dasar Sekolah Kedinasan**
 
-Platform pembelajaran digital untuk membantu peserta mempersiapkan diri menghadapi Seleksi Kompetensi Dasar (SKD) melalui latihan soal interaktif, evaluasi hasil, dan pemantauan perkembangan belajar.
+Website pembelajaran interaktif untuk mempersiapkan peserta menghadapi seleksi SKD melalui latihan soal, penilaian otomatis, dan evaluasi hasil belajar.
 
-<br>
+![Status](https://img.shields.io/badge/Status-Development-blue)
+![Platform](https://img.shields.io/badge/Platform-Web-green)
+![License](https://img.shields.io/badge/License-Proprietary-red)
 
-![Status](https://img.shields.io/badge/Status-Development-blue?style=for-the-badge)
-![Platform](https://img.shields.io/badge/Platform-Web-0A66C2?style=for-the-badge)
-![License](https://img.shields.io/badge/License-Proprietary-red?style=for-the-badge)
-
-<br>
-
-**TWK · TIU · TKP**
+**TWK | TIU | TKP**
 
 </div>
 
@@ -23,133 +19,45 @@ Platform pembelajaran digital untuk membantu peserta mempersiapkan diri menghada
 
 ## Tentang Project
 
-**Kedinasan Quis** merupakan platform latihan soal berbasis website yang dirancang untuk membantu calon peserta sekolah kedinasan dalam mempersiapkan diri menghadapi ujian Seleksi Kompetensi Dasar (SKD).
+Kedinasan Quis adalah platform latihan soal berbasis web yang dirancang untuk membantu calon peserta sekolah kedinasan mempersiapkan diri menghadapi Seleksi Kompetensi Dasar (SKD).
 
-Website ini menyediakan sistem latihan soal yang mencakup tiga subtes utama SKD, yaitu:
+## Fitur
 
-- **TWK (Tes Wawasan Kebangsaan)**  
-  Mengukur pemahaman mengenai nasionalisme, integritas, bela negara, pilar negara, dan bahasa Indonesia.
+- **Autentikasi:** Sistem login dengan hak akses pengguna dan administrator.
+- **Latihan SKD:** Kumpulan soal TWK, TIU, dan TKP.
+- **Penilaian Otomatis:** Perhitungan skor berdasarkan karakteristik setiap subtes.
+- **Progres Belajar:** Informasi jumlah jawaban benar, salah, dan perolehan poin.
+- **Pembahasan:** Penjelasan untuk membantu memahami jawaban.
+- **Dashboard Admin:** Pengelolaan soal dan konten latihan.
+- **JSON Question Bank:** Pengelolaan bank soal dengan struktur data terorganisasi.
 
-- **TIU (Tes Intelegensia Umum)**  
-  Mengukur kemampuan verbal, numerik, logika, dan analisis.
+## Materi SKD
 
-- **TKP (Tes Karakteristik Pribadi)**  
-  Mengukur karakteristik dan perilaku peserta dalam menghadapi berbagai situasi.
-
-Project ini dikembangkan dengan konsep pembelajaran interaktif yang berorientasi pada evaluasi dan peningkatan kemampuan pengguna.
-
-## Fitur Utama
-
-### 1. Sistem Autentikasi
-- Halaman login terintegrasi.
-- Identifikasi hak akses berdasarkan akun.
-- Pemisahan akses pengguna dan administrator.
-
-### 2. Halaman Pengguna
-- Mengerjakan latihan soal SKD.
-- Menampilkan pilihan jawaban.
-- Menghitung perolehan skor.
-- Melihat jumlah jawaban benar dan salah.
-- Memantau perkembangan hasil latihan.
-
-### 3. Sistem Latihan Soal
-- Kategori soal TWK, TIU, dan TKP.
-- Pengelompokan berdasarkan tingkat kesulitan.
-- Pilihan jawaban A sampai E.
-- Sistem penilaian sesuai karakteristik masing-masing subtes.
-- Pembahasan untuk membantu memahami materi.
-
-### 4. Dashboard Administrator
-- Pengelolaan data soal.
-- Pengaturan materi latihan.
-- Pemantauan aktivitas dan hasil pengguna.
-- Pengelolaan konten website.
-
-### 5. Sistem Penilaian
-- TWK menggunakan penilaian berdasarkan jawaban benar.
-- TIU menggunakan penilaian berdasarkan jawaban benar.
-- TKP menggunakan sistem skor bertingkat pada setiap pilihan jawaban.
-
-## Struktur Materi SKD
-
-| Subtes | Fokus Pembelajaran |
-|:---:|---|
-| TWK | Pancasila, UUD 1945, NKRI, Bhinneka Tunggal Ika, Nasionalisme |
-| TIU | Verbal, Numerik, Figural, Logika, Analisis |
-| TKP | Integritas, Profesionalisme, Pelayanan Publik, Sosial Budaya, Teknologi Informasi |
+| Subtes | Materi |
+|---|---|
+| TWK | Pancasila, UUD 1945, NKRI, Bhinneka Tunggal Ika |
+| TIU | Verbal, Numerik, Logika, Figural |
+| TKP | Integritas, Profesionalisme, Pelayanan Publik, Sosial Budaya |
 
 ## Teknologi
 
-Project ini dikembangkan menggunakan teknologi pengembangan web modern.
+- HTML5
+- CSS3
+- JavaScript
+- JSON
+- Git & GitHub
 
-| Teknologi | Kegunaan |
-|---|---|
-| HTML5 | Struktur halaman website |
-| CSS3 | Desain dan tampilan antarmuka |
-| JavaScript | Interaksi dan logika aplikasi |
-| JSON | Penyimpanan dan pengelolaan data soal |
-| Git | Version control |
-| GitHub | Repository dan deployment |
+## Repository & Website
 
-## Sistem Pengelolaan Soal
-
-Data soal menggunakan format JSON agar pengelolaan dan penambahan soal dapat dilakukan secara terstruktur.
-
-Setiap soal memiliki informasi berikut:
-
-- Subtes
-- Tingkat kesulitan
-- Topik
-- Pertanyaan
-- Pilihan jawaban
-- Skor setiap pilihan
-- Kunci jawaban
-- Pembahasan
-
-Format ini memungkinkan pengembangan bank soal secara bertahap dan konsisten.
-
-## Tujuan Pengembangan
-
-Kedinasan Quis dikembangkan dengan beberapa tujuan:
-
-1. Menyediakan media latihan SKD yang mudah diakses.
-2. Membantu peserta memahami karakteristik soal sekolah kedinasan.
-3. Meningkatkan kemampuan melalui latihan secara konsisten.
-4. Memberikan evaluasi terhadap hasil pengerjaan soal.
-5. Mengembangkan ekosistem pembelajaran digital yang terstruktur.
-
-## Pengembangan Selanjutnya
-
-Beberapa aspek yang dapat dikembangkan lebih lanjut:
-
-- Penambahan bank soal dalam jumlah besar.
-- Simulasi ujian dengan batas waktu.
-- Riwayat hasil pengerjaan.
-- Analisis perkembangan kemampuan setiap subtes.
-- Sistem pembahasan soal yang lebih lengkap.
-- Pengembangan antarmuka yang responsif.
-- Optimalisasi keamanan autentikasi dan pengelolaan data.
-
-## Repository
-
-**GitHub Repository:**
-
-[github.com/jonathan3413/kedinasan-quis](https://github.com/jonathan3413/kedinasan-quis)
-
-**Website:**
-
-[https://jonathan3413.github.io/kedinasan-quis/](https://jonathan3413.github.io/kedinasan-quis/)
-
-*URL website merupakan alamat deployment GitHub Pages yang dituju.*
+- **GitHub:** https://github.com/jonathan3413/kedinasan-quis
+- **Website:** https://jonathan3413.github.io/kedinasan-quis/
 
 ---
 
 <div align="center">
 
-### KEDINASAN QUIS
+**KEDINASAN QUIS**
 
-**Belajar · Berlatih · Evaluasi · Berkembang**
-
-Dikembangkan sebagai project pembelajaran dan pengembangan teknologi web.
+*Belajar. Berlatih. Evaluasi. Berkembang.*
 
 </div>
